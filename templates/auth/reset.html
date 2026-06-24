@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="row justify-content-center"><div class="col-md-5">
+<div class="card shadow-sm"><div class="card-body">
+<h4>Reset password</h4>
+<form method="post">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <div class="mb-2"><label class="form-label">Email or phone</label>
+    <input name="identifier" class="form-control" required></div>
+  <div class="mb-2"><label class="form-label">6-digit code</label>
+    <input name="code" class="form-control" required></div>
+  <div class="mb-3"><label class="form-label">New password</label>
+    <input type="password" name="password" class="form-control" required minlength="8"></div>
+  <button class="btn btn-primary w-100">Reset</button>
+</form>
+</div></div></div></div>
+{% endblock %}

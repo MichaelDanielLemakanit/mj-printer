@@ -1,0 +1,7 @@
+{% macro badge(status) -%}
+{% set colors = {
+  'awaiting_payment':'secondary','payment_submitted':'warning',
+  'in_queue':'info','in_progress':'primary','completed':'success',
+  'rejected':'danger','cancelled':'dark'} %}
+<span class="badge bg-{{ colors.get(status,'secondary') }}">{{ status.replace('_',' ') }}</span>
+{%- endmacro %}

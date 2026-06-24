@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+{% from "shared/_status_badge.html" import badge %}
+{% block content %}
+<h3>M-Pesa pending approvals</h3>
+{% if pending %}
+<div class="table-responsive d-none d-md-block bg-white shadow-sm rounded mb-4">
+<table class="table table-sm align-middle mb-0">
+<thead><tr><th>#</th><th>Customer</th><th>Service</th><th>Total</th>
+  <th>M-Pesa #</th><th>Code</th><th>Submitted</th><th></th></tr></thead>
+<tbody>
+{% for o in pending %}
+<tr>
+  <td>#{{ o.id }}</td><td>{{ o.customer_name }}</td><td>{{ o.service_name }} ×{{ o.quantity }}</td>
+  <td>KES {{ "%.0f"|format(o.total_price) }}</td>
+  <td>{{ o.mpesa_number }}</td>
+  <td><code>{{ o.mpesa_code }}</code></td>
+  <td class="small text-muted">{{ o.mpesa_submitted_at.strftime('%Y-%m-%d %H:%M') }}</td>
+  <td class="d-flex gap-1">
+    <form method="post" action="{{ url_for('owner.approve_payment', oid=o.id) }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button class="btn btn-sm btn-success">Approve → queue</button>
+    </form>
+    <form method="post" action="{{ url_for('owner.reject_payment', oid=o.id) }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <input type="hidden" name="reason" value="Invalid M-Pesa code">
+      <button class="btn btn-sm btn-outline-danger">Reject</button>
+    </form>
+  </td>
+</tr>
+{% endfor %}
+</tbody></table></div>
+
+<div class="d-md-none">
+{% for o in pending %}
+<div class="card mb-2 shadow-sm border-warning"><div class="card-body">
+  <div class="d-flex justify-content-between"><strong>#{{ o.id }} {{ o.customer_name }}</strong>
+    <span>KES {{ "%.0f"|format(o.total_price) }}</span></div>
+  <div class="small">{{ o.service_name }} × {{ o.quantity }}</div>
+  <div class="small">From {{ o.mpesa_number }} — code <code>{{ o.mpesa_code }}</code></div>
+  <div class="d-flex gap-1 mt-2">
+    <form method="post" action="{{ url_for('owner.approve_payment', oid=o.id) }}" class="flex-grow-1">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button class="btn btn-sm btn-success w-100">Approve</button></form>
+    <form method="post" action="{{ url_for('owner.reject_payment', oid=o.id) }}" class="flex-grow-1">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <input type="hidden" name="reason" value="Invalid M-Pesa code">
+      <button class="btn btn-sm btn-outline-danger w-100">Reject</button></form>
+  </div>
+</div></div>
+{% endfor %}
+</div>
+{% else %}<p class="text-muted">No pending payments.</p>{% endif %}
+
+<h3 class="mt-4">Transaction ledger</h3>
+<div class="table-responsive d-none d-md-block bg-white shadow-sm rounded">
+<table class="table table-sm align-middle mb-0">
+<thead><tr><th>#</th><th>Customer</th><th>Service</th><th>Total</th>
+  <th>M-Pesa #</th><th>Code</th><th>Status</th><th>Approved</th></tr></thead>
+<tbody>
+{% for t in transactions %}
+<tr><td>#{{ t.id }}</td><td>{{ t.customer_name }}</td><td>{{ t.service_name }}</td>
+  <td>KES {{ "%.0f"|format(t.total_price) }}</td>
+  <td>{{ t.mpesa_number or '—' }}</td><td><code>{{ t.mpesa_code or '' }}</code></td>
+  <td>{{ badge(t.status) }}</td>
+  <td class="small text-muted">{{ t.approved_at.strftime('%Y-%m-%d %H:%M') if t.approved_at else '' }}</td>
+</tr>
+{% endfor %}
+</tbody></table></div>
+
+<div class="d-md-none">
+{% for t in transactions %}
+<div class="card mb-2 shadow-sm"><div class="card-body">
+  <div class="d-flex justify-content-between"><strong>#{{ t.id }} {{ t.customer_name }}</strong>{{ badge(t.status) }}</div>
+  <div class="small">{{ t.service_name }} — KES {{ "%.0f"|format(t.total_price) }}</div>
+  <div class="small text-muted">{{ t.mpesa_number or '—' }} · <code>{{ t.mpesa_code or '' }}</code></div>
+</div></div>
+{% endfor %}
+</div>
+{% endblock %}

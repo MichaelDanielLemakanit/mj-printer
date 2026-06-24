@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="row justify-content-center"><div class="col-md-6">
+<div class="card shadow-sm"><div class="card-body">
+<h4>Customer sign-up</h4>
+<form method="post">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <div class="mb-2"><label class="form-label">Full name</label>
+    <input name="full_name" class="form-control" required></div>
+  <div class="mb-2"><label class="form-label">Email</label>
+    <input type="email" name="email" class="form-control" required></div>
+  <div class="mb-2"><label class="form-label">Helpline / phone</label>
+    <input name="phone" class="form-control" required></div>
+  <div class="mb-2"><label class="form-label">M-Pesa number</label>
+    <input name="mpesa_number" class="form-control" required></div>
+  <div class="mb-3"><label class="form-label">Password (≥ 8 chars)</label>
+    <input type="password" name="password" class="form-control" required minlength="8"></div>
+  <button class="btn btn-primary w-100">Create account</button>
+</form>
+</div></div></div></div>
+{% endblock %}

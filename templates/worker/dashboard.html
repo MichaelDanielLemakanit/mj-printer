@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% from "shared/_status_badge.html" import badge %}
+{% block content %}
+<h3>Production queue (FIFO)</h3>
+<p class="text-muted small">Approved orders ready to print, oldest first. In-progress jobs pinned to the top.</p>
+
+<div class="table-responsive d-none d-md-block bg-white shadow-sm rounded">
+<table class="table table-sm align-middle mb-0">
+<thead><tr><th>#</th><th>Position</th><th>Customer</th><th>Service</th><th>Qty</th>
+  <th>Est. min</th><th>Status</th><th>Assigned</th><th>Actions</th></tr></thead>
+<tbody>
+{% for o in queue %}
+<tr>
+  <td>#{{ o.id }}</td><td>{{ loop.index }}</td>
+  <td>{{ o.customer_name }}</td>
+  <td>{{ o.service_name }} <span class="badge bg-light text-dark">{{ o.print_method }}</span></td>
+  <td>{{ o.quantity }}</td><td>{{ o.estimated_minutes }}</td>
+  <td>{{ badge(o.status) }}</td>
+  <td class="small">{{ o.worker_name or '—' }}</td>
+  <td class="d-flex gap-1">
+    <a class="btn btn-sm btn-outline-secondary" href="{{ url_for('worker.order_detail', oid=o.id) }}">View</a>
+    {% if o.status == 'in_queue' %}
+      <form method="post" action="{{ url_for('worker.start', oid=o.id) }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button class="btn btn-sm btn-primary">Start</button></form>
+    {% elif o.status == 'in_progress' and o.assigned_worker_id == user.id %}
+      <form method="post" action="{{ url_for('worker.complete', oid=o.id) }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button class="btn btn-sm btn-success">Complete</button></form>
+    {% endif %}
+  </td>
+</tr>
+{% else %}
+<tr><td colspan="9" class="text-center text-muted py-4">Queue is empty 🎉</td></tr>
+{% endfor %}
+</tbody></table></div>
+
+<div class="d-md-none">
+{% for o in queue %}
+<div class="card mb-2 shadow-sm">
+  <div class="card-body">
+    <div class="d-flex justify-content-between">
+      <strong>#{{ o.id }} · pos {{ loop.index }}</strong>{{ badge(o.status) }}
+    </div>
+    <div>{{ o.customer_name }}</div>
+    <div class="small text-muted">{{ o.service_name }} × {{ o.quantity }} ({{ o.estimated_minutes }} min)</div>
+    <div class="d-flex gap-1 mt-2">
+      <a class="btn btn-sm btn-outline-secondary flex-grow-1" href="{{ url_for('worker.order_detail', oid=o.id) }}">View</a>
+      {% if o.status == 'in_queue' %}
+        <form method="post" action="{{ url_for('worker.start', oid=o.id) }}" class="flex-grow-1">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button class="btn btn-sm btn-primary w-100">Start</button></form>
+      {% elif o.status == 'in_progress' and o.assigned_worker_id == user.id %}
+        <form method="post" action="{{ url_for('worker.complete', oid=o.id) }}" class="flex-grow-1">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button class="btn btn-sm btn-success w-100">Complete</button></form>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% else %}<p class="text-muted text-center">Queue is empty.</p>{% endfor %}
+</div>
+{% endblock %}

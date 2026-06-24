@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% block content %}
+<h3>Place a new order</h3>
+<div class="card shadow-sm"><div class="card-body">
+<form method="post" enctype="multipart/form-data" id="orderForm">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <div class="mb-3"><label class="form-label">Service</label>
+    <select name="service_id" id="svc" class="form-select" required>
+      <option value="">Choose a service…</option>
+      {% for s in services %}
+        <option value="{{ s.id }}"
+                data-full="{{ s.price_full_service }}"
+                data-print="{{ s.price_printing_only }}"
+                data-min="{{ s.base_minutes_per_item }}">
+          {{ s.name }} ({{ s.print_method }})
+        </option>
+      {% endfor %}
+    </select>
+  </div>
+  <div class="mb-3"><label class="form-label">Pricing type</label>
+    <div class="form-check"><input class="form-check-input" type="radio" name="pricing_type"
+        id="pt1" value="full_service" checked>
+      <label class="form-check-label" for="pt1">
+        <strong>Full service</strong> — we provide the material & printing</label></div>
+    <div class="form-check"><input class="form-check-input" type="radio" name="pricing_type"
+        id="pt2" value="printing_only">
+      <label class="form-check-label" for="pt2">
+        <strong>Printing only</strong> — I bring my own material</label></div>
+  </div>
+  <div class="row g-3">
+    <div class="col-md-3"><label class="form-label">Quantity</label>
+      <input id="qty" name="quantity" type="number" min="1" value="1" class="form-control" required></div>
+    <div class="col-md-9"><label class="form-label">Notes (colors, size, placement)</label>
+      <input name="notes" class="form-control"></div>
+  </div>
+  <div class="mb-3 mt-3"><label class="form-label">Design file (PNG/JPG/PDF/SVG/AI)</label>
+    <input type="file" name="design_file" class="form-control" accept=".png,.jpg,.jpeg,.pdf,.svg,.ai"></div>
+
+  <div class="alert alert-info">
+    Estimated total: <strong id="estTotal">KES —</strong> ·
+    Estimated production time: <strong id="estMin">—</strong> min
+  </div>
+
+  <button class="btn btn-primary w-100">Create order</button>
+</form>
+</div></div>
+{% endblock %}
+{% block scripts %}
+<script>
+const svc = document.getElementById('svc');
+const qty = document.getElementById('qty');
+function recalc() {
+  const opt = svc.options[svc.selectedIndex];
+  if (!opt || !opt.value) { return; }
+  const ptype = document.querySelector('input[name=pricing_type]:checked').value;
+  const price = parseFloat(ptype === 'full_service' ? opt.dataset.full : opt.dataset.print);
+  const min = parseInt(opt.dataset.min, 10);
+  const q = Math.max(1, parseInt(qty.value || '1', 10));
+  document.getElementById('estTotal').textContent = 'KES ' + (price * q).toLocaleString();
+  document.getElementById('estMin').textContent = (min * q);
+}
+['change','input'].forEach(e => {
+  svc.addEventListener(e, recalc); qty.addEventListener(e, recalc);
+  document.querySelectorAll('input[name=pricing_type]').forEach(r => r.addEventListener(e, recalc));
+});
+</script>
+{% endblock %}

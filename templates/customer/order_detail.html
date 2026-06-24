@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+{% from "shared/_status_badge.html" import badge %}
+{% block content %}
+<a href="{{ url_for('customer.dashboard') }}" class="small">&larr; My orders</a>
+<h3 class="mt-2">Order {{ order.id }} {{ badge(order.status) }}</h3>
+
+<div class="row g-3">
+  <div class="col-md-7"><div class="card shadow-sm"><div class="card-body">
+    <h6>Details</h6>
+    <p class="mb-1"><strong>{{ order.service_name }}</strong> — {{ order.print_method }}</p>
+    <p class="mb-1">{{ order.pricing_type.replace('_',' ') }} · qty {{ order.quantity }}</p>
+    <p class="mb-1">Unit KES {{ "%.0f"|format(order.unit_price) }} · Total <strong>KES {{ "%.0f"|format(order.total_price) }}</strong></p>
+    {% if order.notes %}<p class="small">Notes: {{ order.notes }}</p>{% endif %}
+    {% if order.design_file %}
+      <p><a href="{{ url_for('static', filename='uploads/' ~ order.design_file) }}" target="_blank">View design</a></p>
+    {% endif %}
+    {% if order.worker_name %}<p class="small text-muted">Assigned to: {{ order.worker_name }}</p>{% endif %}
+
+    {% if order.status in ('awaiting_payment','payment_submitted') %}
+      <form method="post" action="{{ url_for('customer.cancel', oid=order.id) }}" class="mt-2">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button class="btn btn-sm btn-outline-danger">Cancel order</button>
+      </form>
+    {% endif %}
+  </div></div></div>
+
+  <div class="col-md-5"><div class="card shadow-sm"><div class="card-body">
+    {% if order.status == 'awaiting_payment' %}
+      <h6>Pay via M-Pesa</h6>
+      <p class="small">Send <strong>KES {{ "%.0f"|format(order.total_price) }}</strong> to the shop's Paybill/Till,
+        then paste the confirmation code below.</p>
+      <form method="post" action="{{ url_for('customer.submit_mpesa', oid=order.id) }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <div class="mb-2"><input name="mpesa_number" class="form-control" placeholder="Your M-Pesa number" value="{{ user.phone }}"></div>
+        <div class="mb-2"><input name="mpesa_code" class="form-control text-uppercase" placeholder="e.g. QFG7H8X2KL" required></div>
+        <button class="btn btn-success w-100">Submit code</button>
+      </form>
+    {% elif order.status == 'payment_submitted' %}
+      <h6>Payment submitted</h6>
+      <p class="small">Code: <code>{{ order.mpesa_code }}</code><br>
+        Awaiting business approval. You'll enter the queue once approved.</p>
+    {% elif order.status == 'rejected' %}
+      <div class="alert alert-danger small mb-0">Payment was rejected. Contact the shop or place a new order.</div>
+    {% elif order.status == 'cancelled' %}
+      <div class="alert alert-secondary small mb-0">This order was cancelled.</div>
+    {% elif order.status == 'completed' %}
+      <div class="alert alert-success small mb-0">Completed{% if order.completed_at %} on {{ order.completed_at.strftime('%Y-%m-%d %H:%M') }}{% endif %}. Pickup ready!</div>
+    {% else %}
+      <h6>Live production tracking</h6>
+      <div id="etaBox">
+        <div>Position in queue: <strong id="pos">{{ eta.position }}</strong></div>
+        <div>Minutes ahead of you: <strong id="ahead">{{ eta.minutes_ahead }}</strong></div>
+        <div>Estimated total wait: <strong id="total">{{ eta.total_minutes }}</strong> min</div>
+        <div class="small text-muted mt-2">Updates every 30 seconds.</div>
+      </div>
+    {% endif %}
+  </div></div></div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+{% if order.status in ('in_queue','in_progress') %}
+<script>
+const orderId = {{ order.id }};
+async function refresh() {
+  try {
+    const r = await fetch('/api/queue/eta/' + orderId);
+    if (!r.ok) return;
+    const d = await r.json();
+    if (d.status === 'completed') { location.reload(); return; }
+    if (d.position != null) document.getElementById('pos').textContent = d.position;
+    if (d.minutes_ahead != null) document.getElementById('ahead').textContent = d.minutes_ahead;
+    if (d.total_minutes != null) document.getElementById('total').textContent = d.total_minutes;
+  } catch(e) {}
+}
+setInterval(refresh, 30000);
+</script>
+{% endif %}
+{% endblock %}

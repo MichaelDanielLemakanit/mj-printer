@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="row justify-content-center"><div class="col-md-7">
+<div class="card shadow-sm"><div class="card-body">
+<h4>Business owner sign-up</h4>
+<form method="post" enctype="multipart/form-data">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <div class="row g-2">
+    <div class="col-md-6"><label class="form-label">Full name</label>
+      <input name="full_name" class="form-control" required></div>
+    <div class="col-md-6"><label class="form-label">Phone</label>
+      <input name="phone" class="form-control" required></div>
+    <div class="col-md-6"><label class="form-label">Email</label>
+      <input type="email" name="email" class="form-control" required></div>
+    <div class="col-md-6"><label class="form-label">Password (≥ 8)</label>
+      <input type="password" name="password" class="form-control" required minlength="8"></div>
+  </div>
+  <hr><h6 class="text-muted">Business credentials</h6>
+  <div class="row g-2">
+    <div class="col-md-6"><label class="form-label">Business name</label>
+      <input name="business_name" class="form-control" required></div>
+    <div class="col-md-6"><label class="form-label">Business location</label>
+      <input name="business_location" class="form-control" required></div>
+    <div class="col-md-6"><label class="form-label">KRA PIN</label>
+      <input name="kra_pin" class="form-control" required></div>
+    <div class="col-md-6"><label class="form-label">Owner ID number</label>
+      <input name="owner_id_number" class="form-control" required></div>
+    <div class="col-md-6"><label class="form-label">Owner ID (PDF/JPG/PNG)</label>
+      <input type="file" name="id_document" class="form-control" accept=".pdf,.png,.jpg,.jpeg"></div>
+    <div class="col-md-6"><label class="form-label">KRA certificate</label>
+      <input type="file" name="kra_document" class="form-control" accept=".pdf,.png,.jpg,.jpeg"></div>
+  </div>
+  <button class="btn btn-primary w-100 mt-3">Create business account</button>
+</form>
+</div></div></div></div>
+{% endblock %}

@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% from "shared/_status_badge.html" import badge %}
+{% block content %}
+<h3 class="mb-3">Today's overview</h3>
+<div class="row g-3 mb-4">
+  <div class="col-6 col-md-3"><div class="card text-bg-warning shadow-sm"><div class="card-body">
+    <div class="small">Pending approval</div><div class="display-6">{{ stats.pending_approval }}</div></div></div></div>
+  <div class="col-6 col-md-3"><div class="card text-bg-info shadow-sm"><div class="card-body">
+    <div class="small">Active in queue</div><div class="display-6">{{ stats.active }}</div></div></div></div>
+  <div class="col-6 col-md-3"><div class="card text-bg-success shadow-sm"><div class="card-body">
+    <div class="small">Completed today</div><div class="display-6">{{ stats.completed_today }}</div></div></div></div>
+  <div class="col-6 col-md-3"><div class="card text-bg-dark shadow-sm"><div class="card-body">
+    <div class="small">Revenue today</div><div class="display-6">KES {{ "%.0f"|format(stats.revenue_today) }}</div></div></div></div>
+</div>
+
+<h5>All orders of the day</h5>
+{% if today_orders %}
+  <div class="table-responsive d-none d-md-block">
+    <table class="table table-sm table-hover bg-white">
+      <thead><tr><th>#</th><th>Customer</th><th>Service</th><th>Qty</th><th>Total</th><th>Status</th><th>Created</th></tr></thead>
+      <tbody>
+      {% for o in today_orders %}
+        <tr><td>#{{ o.id }}</td><td>{{ o.customer_name }}</td><td>{{ o.service_name }}</td>
+            <td>{{ o.quantity }}</td><td>KES {{ "%.0f"|format(o.total_price) }}</td>
+            <td>{{ badge(o.status) }}</td>
+            <td class="small text-muted">{{ o.created_at.strftime('%H:%M') }}</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <div class="d-md-none">
+    {% for o in today_orders %}
+      <div class="card mb-2 shadow-sm"><div class="card-body">
+        <div class="d-flex justify-content-between"><strong>#{{ o.id }} — {{ o.customer_name }}</strong>{{ badge(o.status) }}</div>
+        <div class="small text-muted">{{ o.service_name }} × {{ o.quantity }}</div>
+        <div>KES {{ "%.0f"|format(o.total_price) }}</div>
+      </div></div>
+    {% endfor %}
+  </div>
+{% else %}<p class="text-muted">No orders yet today.</p>{% endif %}
+{% endblock %}

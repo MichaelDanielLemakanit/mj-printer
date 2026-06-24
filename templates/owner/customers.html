@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block content %}
+<h3>Customers</h3>
+<div class="table-responsive d-none d-md-block bg-white shadow-sm rounded">
+<table class="table table-sm align-middle mb-0">
+<thead><tr><th>Name</th><th>Email</th><th>Phone</th><th>M-Pesa</th><th>Orders</th><th>Spent</th></tr></thead>
+<tbody>
+{% for c in customers %}
+<tr><td>{{ c.full_name }}</td><td>{{ c.email }}</td><td>{{ c.phone }}</td>
+    <td>{{ c.mpesa_number }}</td><td>{{ c.orders_count }}</td>
+    <td>KES {{ "%.0f"|format(c.spent) }}</td></tr>
+{% endfor %}
+</tbody></table></div>
+<div class="d-md-none">
+{% for c in customers %}
+<div class="card mb-2 shadow-sm"><div class="card-body">
+  <strong>{{ c.full_name }}</strong>
+  <div class="small text-muted">{{ c.email }} · {{ c.phone }}</div>
+  <div class="small">M-Pesa: {{ c.mpesa_number }}</div>
+  <div>{{ c.orders_count }} orders — KES {{ "%.0f"|format(c.spent) }}</div>
+</div></div>
+{% endfor %}
+</div>
+{% endblock %}
