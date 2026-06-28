@@ -24,8 +24,16 @@
   <td class="small text-muted">{{ w.created_at.strftime('%Y-%m-%d') }}</td>
   <td><form method="post" action="{{ url_for('owner.toggle_staff', wid=w.id) }}">
     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-    <button class="btn btn-sm btn-outline-secondary">{{ 'Disable' if w.is_active else 'Enable' }}</button>
-  </form></td></tr>
+    
+    <button type="submit" name="action" value="toggle" class="btn btn-sm btn-outline-secondary">
+      {{ 'Disable' if w.is_active else 'Enable' }}
+    </button>
+    
+    <button type="submit" name="action" value="delete" class="btn btn-sm btn-outline-danger" onsubmit="return confirm('Delete permanently?');">
+      Delete
+    </button>
+  </form></td>
+</tr>
 {% endfor %}
 </tbody></table>
 </div>
