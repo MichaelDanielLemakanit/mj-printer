@@ -4,9 +4,9 @@
   <h1 class="display-5 fw-bold">PrintShop</h1>
   <p class="lead">Custom merch printing — orders, queue, M-Pesa ledger.</p>
   <div class="d-flex gap-2 justify-content-center flex-wrap mt-4">
-    <a class="btn btn-primary btn-lg" href="{{ url_for('auth.register_customer') }}">I'm a customer</a>
-    <a class="btn btn-outline-primary btn-lg" href="{{ url_for('auth.register_owner') }}">I run a print shop</a>
-    <a class="btn btn-link btn-lg" href="{{ url_for('auth.login') }}">Log in</a>
+    <a style="background-color: #fd590d80; border-color: #fd590d;" class="btn btn-lg" href="{{ url_for('auth.register_customer') }}">I'm a customer</a>
+    <a style="background-color: #fd590d80; border-color: #fd590d;" class="btn btn-lg" href="{{ url_for('auth.register_owner') }}">I run a print shop</a>
+    <a style="background-color: #fd590d80; border-color: #fd590d;; color: #fff;" class="btn btn-lg" href="{{ url_for('auth.login') }}">Log in</a>
   </div>
 </div>
 {% endblock %}
