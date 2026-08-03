@@ -17,7 +17,7 @@
   <td>{{ o.quantity }}</td><td>KES {{ "%.0f"|format(o.total_price) }}</td>
   <td>{{ badge(o.status) }}</td>
   <td class="small text-muted">{{ o.created_at.strftime('%Y-%m-%d %H:%M') }}</td>
-  <td><a class="btn btn-sm btn-outline-primary" href="{{ url_for('customer.order_detail', oid=o.id) }}">View</a></td>
+  <td><a class="btn btn-sm btn-outline-dark" href="{{ url_for('customer.order_detail', oid=o.id) }}">View</a></td>
 </tr>
 {% endfor %}
 </tbody></table></div>
@@ -28,7 +28,7 @@
   <div class="d-flex justify-content-between"><strong>#{{ o.id }}</strong>{{ badge(o.status) }}</div>
   <div>{{ o.service_name }} × {{ o.quantity }}</div>
   <div class="small">KES {{ "%.0f"|format(o.total_price) }}</div>
-  <a class="btn btn-sm btn-outline-primary mt-2 w-100" href="{{ url_for('customer.order_detail', oid=o.id) }}">View / track</a>
+  <a class="btn btn-sm btn-outline-dark mt-2 w-100" href="{{ url_for('customer.order_detail', oid=o.id) }}">View / track</a>
 </div></div>
 {% endfor %}
 </div>

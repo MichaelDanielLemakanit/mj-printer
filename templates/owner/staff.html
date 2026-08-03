@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% block content %}
 <h3>Staff / Workers</h3>
-<div class="card shadow-sm mb-4"><div class="card-body">
+<div style="background-color: #fd590d80; border-color: #fd590d;" class="card shadow-sm mb-4"><div class="card-body">
 <h6>Create worker</h6>
 <form method="post" class="row g-2">
   <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
@@ -9,7 +9,7 @@
   <div class="col-md-3"><input type="email" name="email" class="form-control" placeholder="Email" required></div>
   <div class="col-md-2"><input name="phone" class="form-control" placeholder="Phone" required></div>
   <div class="col-md-2"><input type="password" name="password" class="form-control" placeholder="Password" required minlength="8"></div>
-  <div class="col-md-2"><button class="btn btn-primary w-100">Add worker</button></div>
+  <div class="col-md-2"><button style="background-color: #fd590dc0; border-color: white;" class="btn  w-100">Add worker</button></div>
 </form>
 <small class="text-muted">Workers cannot self-register. Share these credentials with them.</small>
 </div></div>
@@ -20,7 +20,7 @@
 <tbody>
 {% for w in workers %}
 <tr><td>{{ w.full_name }}</td><td>{{ w.email }}</td><td>{{ w.phone }}</td>
-  <td>{% if w.is_active %}<span class="badge bg-success">yes</span>{% else %}<span class="badge bg-secondary">no</span>{% endif %}</td>
+  <td>{% if w.is_active %}<span style="background-color: #fd590d80; border-color: #fd590d;" class="badge">yes</span>{% else %}<span class="badge bg-secondary">no</span>{% endif %}</td>
   <td class="small text-muted">{{ w.created_at.strftime('%Y-%m-%d') }}</td>
   <td><form method="post" action="{{ url_for('owner.toggle_staff', wid=w.id) }}">
     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
